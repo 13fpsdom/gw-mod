@@ -10,21 +10,25 @@ jobs:
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
-      - name: validate gradle wrapper
-        uses: gradle/actions/wrapper-validation@v6
+      - name: unzip project
+        run: unzip -q donutpay-github-repo.zip -d project
       - name: setup jdk
         uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - name: make gradle wrapper executable
-        run: chmod +x ./gradlew
+      - name: setup gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: 9.9.4
+          cache-disabled: true
       - name: build
-        run: ./gradlew build
+        working-directory: project
+        run: gradle build
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
           name: ehxys-donutsmp-mod
           path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+            project/build/libs/*.jar
+            !project/build/libs/*-sources.jar
