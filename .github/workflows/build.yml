@@ -11,7 +11,15 @@ jobs:
       - name: checkout repository
         uses: actions/checkout@v6
       - name: unzip project
-       run: unzip -q "donutpay-github-repo (1).zip" -d project
+        run: |
+          ls -la
+          COUNT=$(ls -1 *.zip | wc -l)
+          if [ "$COUNT" -ne 1 ]; then
+            echo "Expected exactly one zip file in the repo, found $COUNT:"
+            ls -1 *.zip
+            exit 1
+          fi
+          unzip -q ./*.zip -d project
       - name: setup jdk
         uses: actions/setup-java@v5
         with:
